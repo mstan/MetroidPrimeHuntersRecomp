@@ -14,6 +14,7 @@ endif()
 
 include("${NDSRECOMP_ROOT}/cmake/NdsCompilerCache.cmake")
 include("${NDSRECOMP_ROOT}/cmake/NdsJobPools.cmake")
+include("${NDSRECOMP_ROOT}/cmake/NdsGeneratedBanks.cmake")
 add_subdirectory(
     "${NDSRECOMP_ROOT}/recompiler"
     "${CMAKE_BINARY_DIR}/ndsrecomp-recompiler")
@@ -56,12 +57,12 @@ set(MPH_PREP_OUTPUTS
     "${MPH_INPUT_DIR}/overlays.json")
 add_custom_command(
     OUTPUT ${MPH_PREP_OUTPUTS}
-    COMMAND "${MPH_PYTHON}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/prepare_mph.py"
+    COMMAND ${CMAKE_COMMAND} -E env "NDSRECOMP_ROOT=${NDSRECOMP_ROOT}" "${MPH_PYTHON}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/prepare_mph.py"
             --rom "${MPH_ROM}"
             --out "${MPH_INPUT_DIR}"
             --coverage "${MPH_COVERAGE_SEEDS}"
             --arm7-alias-coverage "${MPH_ARM7_ALIAS_SEEDS}"
-    DEPENDS "${MPH_ROM}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/prepare_mph.py"
+    DEPENDS "${NDSRECOMP_ROOT}/tools/nds_tools/cartridge.py" "${MPH_ROM}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/prepare_mph.py"
             "${MPH_COVERAGE_SEEDS}" "${MPH_ARM7_ALIAS_SEEDS}"
     COMMENT "Verifying AMHE0 and preparing main/overlay code images")
 add_custom_target(mph_prepare DEPENDS ${MPH_PREP_OUTPUTS})
@@ -70,7 +71,7 @@ add_custom_target(mph_prepare DEPENDS ${MPH_PREP_OUTPUTS})
 # Their guest addresses overlap other MPH overlays, so keep the promotion
 # tied to the captured page identity instead of trusting addresses alone.
 add_custom_target(mph_verify_ov000_root_provenance
-    COMMAND "${MPH_PYTHON}"
+    COMMAND ${CMAKE_COMMAND} -E env "NDSRECOMP_ROOT=${NDSRECOMP_ROOT}" "${MPH_PYTHON}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/verify_overlay_root_provenance.py"
             --config "${CMAKE_CURRENT_SOURCE_DIR}/config/mph_arm9_ov000.toml"
             --overlays-json "${MPH_INPUT_DIR}/overlays.json"
@@ -267,11 +268,11 @@ foreach(_bank_spec IN LISTS MPH_OVERLAY_BANKS)
     endif()
     list(APPEND _bank_sources "${MPH_RECOMP_DIR}/${_bank}_dispatch.c")
     set(_bank_stamp "${MPH_RECOMP_DIR}/${_bank}.stamp")
-    add_custom_command(
-        OUTPUT "${_bank_stamp}"
-        BYPRODUCTS ${_bank_sources} "${MPH_RECOMP_DIR}/${_bank}.h"
-        COMMAND $<TARGET_FILE:nds_recompile>
-                --config "${_bank_config}"
+    ndsrecomp_generate_bank(
+    STAMP "${_bank_stamp}"
+    DIRECTORY "${MPH_RECOMP_DIR}"
+    BYPRODUCTS ${_bank_sources} "${MPH_RECOMP_DIR}/${_bank}.h"
+    ARGS --config "${_bank_config}"
                 --bin "${_bank_image}"
                 --out "${MPH_RECOMP_DIR}"
                 --bank "${_bank}"
@@ -279,9 +280,8 @@ foreach(_bank_spec IN LISTS MPH_OVERLAY_BANKS)
                 --stable-address-shards
                 --max-function-bytes 512
                 --validate-live-bytes
-        COMMAND ${CMAKE_COMMAND} -E touch "${_bank_stamp}"
-        DEPENDS nds_recompile mph_prepare "${_bank_config}"
-        COMMENT "Recompiling content-validated AMHE0 overlay bank ${_bank}")
+    DEPENDS mph_prepare "${_bank_config}"
+    COMMENT "Recompiling content-validated AMHE0 overlay bank ${_bank}")
     list(APPEND MPH_OVERLAY_BANK_SOURCES ${_bank_sources})
     list(APPEND MPH_OVERLAY_BANK_STAMPS "${_bank_stamp}")
 endforeach()
@@ -366,11 +366,11 @@ foreach(_bank_spec IN LISTS MPH_RUNTIME_BANKS)
     set(_bank_stamp "${MPH_RECOMP_DIR}/${_bank}.stamp")
     list(FIND MPH_ARM9_CAPTURE_BANKS "${_bank}" _capture_index)
     if(_capture_index EQUAL -1)
-        add_custom_command(
-            OUTPUT "${_bank_stamp}"
-            BYPRODUCTS ${_bank_sources} "${MPH_RECOMP_DIR}/${_bank}.h"
-            COMMAND $<TARGET_FILE:nds_recompile>
-                    --config "${_bank_config}"
+        ndsrecomp_generate_bank(
+    STAMP "${_bank_stamp}"
+    DIRECTORY "${MPH_RECOMP_DIR}"
+    BYPRODUCTS ${_bank_sources} "${MPH_RECOMP_DIR}/${_bank}.h"
+    ARGS --config "${_bank_config}"
                     --bin "${_bank_image}"
                     --out "${MPH_RECOMP_DIR}"
                     --bank "${_bank}"
@@ -378,9 +378,8 @@ foreach(_bank_spec IN LISTS MPH_RUNTIME_BANKS)
                     --stable-address-shards
                     --max-function-bytes 512
                     --validate-live-bytes
-            COMMAND ${CMAKE_COMMAND} -E touch "${_bank_stamp}"
-            DEPENDS nds_recompile "${_bank_config}" "${_bank_image}"
-            COMMENT "Recompiling content-validated AMHE0 runtime bank ${_bank}")
+    DEPENDS "${_bank_config}" "${_bank_image}"
+    COMMENT "Recompiling content-validated AMHE0 runtime bank ${_bank}")
         list(APPEND MPH_RUNTIME_BANK_STAMPS_PRE "${_bank_stamp}")
     else()
         # Generated below, once mph_arm9_dispatch.c exists to prune against.
@@ -425,12 +424,11 @@ function(mph_preceding_args out_var)
 endfunction()
 
 mph_preceding_args(MPH_ARM9_PRECEDING ${MPH_COVERAGE_ARM9_DISPATCH})
-add_custom_command(
-    OUTPUT "${MPH_ARM9_STAMP}"
+ndsrecomp_generate_bank(
+    STAMP "${MPH_ARM9_STAMP}"
+    DIRECTORY "${MPH_RECOMP_DIR}"
     BYPRODUCTS ${MPH_ARM9_SOURCES} "${MPH_RECOMP_DIR}/mph_arm9.h"
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${MPH_RECOMP_DIR}"
-    COMMAND $<TARGET_FILE:nds_recompile>
-            --config "${MPH_INPUT_DIR}/arm9.toml"
+    ARGS --config "${MPH_INPUT_DIR}/arm9.toml"
             --bin "${MPH_INPUT_DIR}/arm9.bin"
             --out "${MPH_RECOMP_DIR}"
             --bank mph_arm9
@@ -440,17 +438,15 @@ add_custom_command(
             --validate-live-bytes
             --coalesce-fallthroughs
             ${MPH_ARM9_PRECEDING}
-    COMMAND ${CMAKE_COMMAND} -E touch "${MPH_ARM9_STAMP}"
-    DEPENDS nds_recompile ${MPH_PREP_OUTPUTS} ${MPH_RUNTIME_BANK_STAMPS_PRE}
+    DEPENDS ${MPH_PREP_OUTPUTS} ${MPH_RUNTIME_BANK_STAMPS_PRE}
     COMMENT "Recompiling the AMHE0 ARM9 main closure (superblocks)")
 
 mph_preceding_args(MPH_ARM7_PRECEDING ${MPH_COVERAGE_ARM7_DISPATCH})
-add_custom_command(
-    OUTPUT "${MPH_ARM7_STAMP}"
+ndsrecomp_generate_bank(
+    STAMP "${MPH_ARM7_STAMP}"
+    DIRECTORY "${MPH_RECOMP_DIR}"
     BYPRODUCTS ${MPH_ARM7_MAIN_SOURCES} "${MPH_RECOMP_DIR}/mph_arm7.h"
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${MPH_RECOMP_DIR}"
-    COMMAND $<TARGET_FILE:nds_recompile>
-            --config "${MPH_INPUT_DIR}/arm7.toml"
+    ARGS --config "${MPH_INPUT_DIR}/arm7.toml"
             --bin "${MPH_INPUT_DIR}/arm7.bin"
             --out "${MPH_RECOMP_DIR}"
             --bank mph_arm7
@@ -460,8 +456,7 @@ add_custom_command(
             --validate-live-bytes
             --coalesce-fallthroughs
             ${MPH_ARM7_PRECEDING}
-    COMMAND ${CMAKE_COMMAND} -E touch "${MPH_ARM7_STAMP}"
-    DEPENDS nds_recompile ${MPH_PREP_OUTPUTS} ${MPH_RUNTIME_BANK_STAMPS_PRE}
+    DEPENDS ${MPH_PREP_OUTPUTS} ${MPH_RUNTIME_BANK_STAMPS_PRE}
     COMMENT "Recompiling the AMHE0 ARM7 initial closure (superblocks)")
 
 # The WRAM alias registers FIRST among ARM7 banks (registration-order.txt
@@ -477,13 +472,12 @@ mph_preceding_args(MPH_ARM7_MAINRAM_ALIAS_PRECEDING
     ${MPH_COVERAGE_ARM7_DISPATCH}
     "${MPH_RECOMP_DIR}/mph_arm7_dispatch.c"
     "${MPH_RECOMP_DIR}/mph_arm7_wram_alias_dispatch.c")
-add_custom_command(
-    OUTPUT "${MPH_RECOMP_DIR}/mph_arm7_mainram_alias.stamp"
+ndsrecomp_generate_bank(
+    STAMP "${MPH_RECOMP_DIR}/mph_arm7_mainram_alias.stamp"
+    DIRECTORY "${MPH_RECOMP_DIR}"
     BYPRODUCTS ${MPH_mph_arm7_mainram_alias_SOURCES}
                "${MPH_RECOMP_DIR}/mph_arm7_mainram_alias.h"
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${MPH_RECOMP_DIR}"
-    COMMAND $<TARGET_FILE:nds_recompile>
-            --config "${MPH_INPUT_DIR}/arm7_mainram_alias.toml"
+    ARGS --config "${MPH_INPUT_DIR}/arm7_mainram_alias.toml"
             --bin "${MPH_INPUT_DIR}/arm7.bin"
             --out "${MPH_RECOMP_DIR}"
             --bank mph_arm7_mainram_alias
@@ -493,9 +487,7 @@ add_custom_command(
             --validate-live-bytes
             --coalesce-fallthroughs
             ${MPH_ARM7_MAINRAM_ALIAS_PRECEDING}
-    COMMAND ${CMAKE_COMMAND} -E touch
-            "${MPH_RECOMP_DIR}/mph_arm7_mainram_alias.stamp"
-    DEPENDS nds_recompile ${MPH_PREP_OUTPUTS} ${MPH_RUNTIME_BANK_STAMPS_PRE}
+    DEPENDS ${MPH_PREP_OUTPUTS} ${MPH_RUNTIME_BANK_STAMPS_PRE}
             "${MPH_ARM7_STAMP}"
             "${MPH_RECOMP_DIR}/mph_arm7_wram_alias.stamp"
     COMMENT "Recompiling the AMHE0 ARM7 main-RAM alias (superblocks)")
@@ -527,12 +519,12 @@ foreach(_capture_spec IN LISTS MPH_DEFERRED_ARM9_CAPTURE_SPECS)
     list(GET _capture_spec 1 _cap_config)
     list(GET _capture_spec 2 _cap_image)
     list(GET _capture_spec 3 _cap_shards)
-    add_custom_command(
-        OUTPUT "${MPH_RECOMP_DIR}/${_cap_bank}.stamp"
-        BYPRODUCTS ${MPH_${_cap_bank}_SOURCES}
+    ndsrecomp_generate_bank(
+    STAMP "${MPH_RECOMP_DIR}/${_cap_bank}.stamp"
+    DIRECTORY "${MPH_RECOMP_DIR}"
+    BYPRODUCTS ${MPH_${_cap_bank}_SOURCES}
                    "${MPH_RECOMP_DIR}/${_cap_bank}.h"
-        COMMAND $<TARGET_FILE:nds_recompile>
-                --config "${_cap_config}"
+    ARGS --config "${_cap_config}"
                 --bin "${_cap_image}"
                 --out "${MPH_RECOMP_DIR}"
                 --bank "${_cap_bank}"
@@ -542,23 +534,19 @@ foreach(_capture_spec IN LISTS MPH_DEFERRED_ARM9_CAPTURE_SPECS)
                 --validate-live-bytes
                 --prune-preceding-owned
                 ${MPH_ARM9_CAPTURE_PRECEDING_RELATIVE}
-        COMMAND ${CMAKE_COMMAND} -E touch
-                "${MPH_RECOMP_DIR}/${_cap_bank}.stamp"
-        DEPENDS nds_recompile "${_cap_config}" "${_cap_image}"
+    DEPENDS "${_cap_config}" "${_cap_image}"
                 "${MPH_ARM9_STAMP}" ${MPH_RUNTIME_BANK_STAMPS_PRE}
-        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-        COMMENT "Recompiling AMHE0 capture bank ${_cap_bank} (pruned against the ARM9 main closure)")
+    COMMENT "Recompiling AMHE0 capture bank ${_cap_bank} (pruned against the ARM9 main closure)")
 endforeach()
 
 # First-registered ARM7 bank (registration-order.txt): no preceding rows.
 set(MPH_ARM7_WRAM_ALIAS_PRECEDING)
-add_custom_command(
-    OUTPUT "${MPH_RECOMP_DIR}/mph_arm7_wram_alias.stamp"
+ndsrecomp_generate_bank(
+    STAMP "${MPH_RECOMP_DIR}/mph_arm7_wram_alias.stamp"
+    DIRECTORY "${MPH_RECOMP_DIR}"
     BYPRODUCTS ${MPH_mph_arm7_wram_alias_SOURCES}
                "${MPH_RECOMP_DIR}/mph_arm7_wram_alias.h"
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${MPH_RECOMP_DIR}"
-    COMMAND $<TARGET_FILE:nds_recompile>
-            --config "${MPH_INPUT_DIR}/arm7_wram_alias.toml"
+    ARGS --config "${MPH_INPUT_DIR}/arm7_wram_alias.toml"
             --bin "${MPH_INPUT_DIR}/arm7.bin"
             --out "${MPH_RECOMP_DIR}"
             --bank mph_arm7_wram_alias
@@ -568,9 +556,7 @@ add_custom_command(
             --validate-live-bytes
             --coalesce-fallthroughs
             ${MPH_ARM7_WRAM_ALIAS_PRECEDING}
-    COMMAND ${CMAKE_COMMAND} -E touch
-            "${MPH_RECOMP_DIR}/mph_arm7_wram_alias.stamp"
-    DEPENDS nds_recompile ${MPH_PREP_OUTPUTS}
+    DEPENDS ${MPH_PREP_OUTPUTS}
     COMMENT "Recompiling the AMHE0 ARM7 WRAM alias (superblocks, first-registered)")
 
 add_custom_target(mph_generate_banks
@@ -582,8 +568,7 @@ add_library(mph_recompiled_banks STATIC
     ${MPH_ARM9_SOURCES} ${MPH_ARM7_SOURCES} ${MPH_OVERLAY_BANK_SOURCES}
     ${MPH_RUNTIME_BANK_SOURCES})
 add_dependencies(mph_recompiled_banks mph_generate_banks)
-ndsrecomp_limit_generated_compiles(mph_recompiled_banks)
-ndsrecomp_limit_link(mph_recompiled_banks)
+ndsrecomp_target_generated_banks(mph_recompiled_banks)
 set_source_files_properties(${MPH_ARM9_SOURCES} ${MPH_OVERLAY_BANK_SOURCES}
     ${MPH_RUNTIME_ARM9_SOURCES}
     PROPERTIES COMPILE_DEFINITIONS "NDS_STATIC_CPU=0")

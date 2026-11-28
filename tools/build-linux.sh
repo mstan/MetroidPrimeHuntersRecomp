@@ -457,9 +457,8 @@ bash "$REPO/tools/verify_bank_inventory.sh" "$APPDIR/usr/bin/$RUNNER_NAME" \
   --repo "$REPO" --manifest "$APPDIR/usr/bin/bank-manifest.txt" --quiet
 
 APP="$OUT/$APP_NAME-linux-v$VERSION-x86_64.AppImage"
-rm -f "$APP"
-ARCH=x86_64 "$APPIMAGETOOL_BIN" --appimage-extract-and-run --runtime-file "$APPIMAGE_RUNTIME_FILE" "$APPDIR" "$APP" >/dev/null
-chmod +x "$APP"
+source "$FRAMEWORK_ROOT/tools/package_appimage.sh"
+nds_package_appimage "$APP" --runtime-file "$APPIMAGE_RUNTIME_FILE"
 # --allow-no-shard-cache permits an absent cache; it does not forbid a valid
 # cache from being staged. Validate the package we actually produced.
 EXPECT_STAGED_SHARDS=0

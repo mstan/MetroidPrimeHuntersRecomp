@@ -242,73 +242,9 @@ Test-MphBankInventory -Runner (Join-Path $stage 'nds_runner.exe') `
   -RepoRoot $root -ManifestPath (Join-Path $stage 'bank-manifest.txt') `
   -Quiet | Out-Null
 
-$runtimeDlls = @(
-  "$SdlBackend.dll",
-  'libgcc_s_seh-1.dll',
-  'libstdc++-6.dll',
-  'libwinpthread-1.dll',
-  # MSYS2's SDL3 links libiconv; omitting it shipped v0.6.0/v0.6.1 builds
-  # that died on player machines with "libiconv-2.dll was not found"
-  # (invisible on dev machines, where mingw64\bin on PATH satisfies it).
-  'libiconv-2.dll'
-)
-foreach ($name in $runtimeDlls) {
-  $source = Join-Path $RuntimeBinDir $name
-  if (-not (Test-Path -LiteralPath $source)) {
-    throw "Required runtime DLL missing: $source"
-  }
-  Copy-Item -LiteralPath $source -Destination $stage
-}
-
-# ---- DLL import-closure gate -----------------------------------------------
-# Every staged PE binary's non-system imports must resolve inside the stage.
-# This is the check a dev machine's PATH silently defeats: a player has no
-# mingw64\bin, so an unstaged toolchain DLL is a guaranteed startup crash.
-# Defined here, INVOKED after all staging (toolchain + shards included) so the
-# scan covers every binary that ends up in the ZIP, not just the core files.
-function Test-DllImportClosure {
-$systemDlls = @(
-  'kernel32.dll','user32.dll','msvcrt.dll','ole32.dll','oleaut32.dll',
-  'shell32.dll','advapi32.dll','gdi32.dll','imm32.dll','setupapi.dll',
-  'version.dll','winmm.dll','ws2_32.dll','iphlpapi.dll','opengl32.dll',
-  'comdlg32.dll','bcrypt.dll','crypt32.dll','shlwapi.dll','dbghelp.dll',
-  'ncrypt.dll','secur32.dll','winhttp.dll','wldap32.dll','normaliz.dll',
-  'rpcrt4.dll','psapi.dll','userenv.dll','netapi32.dll','wsock32.dll',
-  'propsys.dll','d2d1.dll','dwrite.dll'
-)
-$objdump = Join-Path $RuntimeBinDir 'objdump.exe'
-if (Test-Path -LiteralPath $objdump) {
-  $unresolved = @()
-  $binaries = Get-ChildItem -LiteralPath $stage -Recurse -File |
-    Where-Object { $_.Extension -in '.exe', '.dll', '.pyd' }
-  foreach ($bin in $binaries) {
-    $imports = & $objdump -p $bin.FullName 2>$null |
-      Select-String 'DLL Name: (.+)$' |
-      ForEach-Object { $_.Matches[0].Groups[1].Value.Trim() } | Sort-Object -Unique
-    foreach ($dep in $imports) {
-      $dl = $dep.ToLowerInvariant()
-      if ($systemDlls -contains $dl) { continue }
-      if ($dl.StartsWith('api-ms-win-')) { continue }
-      if ($dl.StartsWith('python3')) { continue }
-      if ((Test-Path -LiteralPath (Join-Path $bin.DirectoryName $dep)) -or
-          (Test-Path -LiteralPath (Join-Path $stage $dep))) { continue }
-      $unresolved += ('{0} needs {1}' -f
-        $bin.FullName.Substring($stage.Length + 1), $dep)
-    }
-  }
-  if ($unresolved.Count -gt 0) {
-    throw ("DLL import closure is broken - these imports resolve on a dev " +
-      "machine's PATH but NOT on a player machine:`n  " +
-      ($unresolved -join "`n  ") +
-      "`nStage the missing DLL(s) (add to `$runtimeDlls) or extend " +
-      "`$systemDlls if a genuine Windows system DLL is missing from the list.")
-  }
-  Write-Host (("DLL import closure OK: {0} binaries scanned, every " +
-    "non-system import resolves inside the stage") -f $binaries.Count)
-} else {
-  Write-Warning "objdump.exe not found; DLL import-closure gate SKIPPED"
-}
-}
+$archiveTool = Join-Path $frameworkForPin 'tools\package_release.py'
+& python $archiveTool stage-runtime --stage $stageFull --runtime-bin $RuntimeBinDir --sdl-backend SDL2 --sdl-backend SDL3
+if ($LASTEXITCODE -ne 0) { throw 'Runtime dependency staging failed.' }
 
 # ---- Self-contained live-overlay toolchain (tcc tier) ---------------------
 # A player box has no gcc and no Python, so the runner's backend policy
@@ -549,56 +485,13 @@ if ($forbidden.Count -ne 0) {
   throw "Release stage contains forbidden private/derived material: $($forbidden.FullName -join ', ')"
 }
 
-# Full stage is assembled; scan EVERYTHING before archiving.
-Test-DllImportClosure
 
-Add-Type -AssemblyName System.IO.Compression
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-$stagePrefix = $stageFull.TrimEnd('\') + '\'
-$files = @(Get-ChildItem -LiteralPath $stage -File -Recurse |
-  Sort-Object FullName)
-$archive = [IO.Compression.ZipFile]::Open(
-  $zipFull, [IO.Compression.ZipArchiveMode]::Create)
-try {
-  foreach ($file in $files) {
-    $fileFull = [IO.Path]::GetFullPath($file.FullName)
-    if (-not $fileFull.StartsWith(
-        $stagePrefix, [StringComparison]::OrdinalIgnoreCase)) {
-      throw "Refusing to archive a file outside release stage: $fileFull"
-    }
-    $entryName = $fileFull.Substring($stagePrefix.Length).Replace('\', '/')
-    if ($entryName.StartsWith('/') -or
-        $entryName -match '(^|/)\.\.(/|$)') {
-      throw "Unsafe ZIP entry name: $entryName"
-    }
-    [IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
-      $archive, $fileFull, $entryName,
-      [IO.Compression.CompressionLevel]::Optimal) | Out-Null
-  }
-} finally {
-  $archive.Dispose()
-}
-
-$archive = [IO.Compression.ZipFile]::OpenRead($zipFull)
-try {
-  $badEntries = @($archive.Entries | Where-Object {
-    $_.FullName.Contains('\') -or $_.FullName.StartsWith('/') -or
-    $_.FullName -match '(^|/)\.\.(/|$)' -or
-    [IO.Path]::GetExtension($_.FullName) -in
-      @('.nds', '.rom', '.sav', '.bin', '.gpr') -or
-    [IO.Path]::GetFileName($_.FullName) -in
-      @('biosnds9.rom', 'biosnds7.rom', 'firmware.bin') -or
-    $_.FullName -match 'psx\.enhancement\.(cd-speed|fast-loading)'
-  })
-  if ($badEntries.Count -ne 0) {
-    throw "ZIP contains unsafe entry names."
-  }
-  if ($archive.Entries.Count -ne $files.Count) {
-    throw "ZIP entry count mismatch: expected $($files.Count), got $($archive.Entries.Count)"
-  }
-} finally {
-  $archive.Dispose()
-}
+# Title payload and bank/toolchain checks above remain authoritative.
+$archiveTool = Join-Path $frameworkForPin 'tools\package_release.py'
+$pythonImports = @()
+if (-not $SkipOverlayToolchain) { $pythonImports += '--embedded-python' }
+& python $archiveTool archive @pythonImports --stage $stageFull --out $zipFull --objdump (Join-Path $RuntimeBinDir 'objdump.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Release archive validation failed.' }
 
 Write-Host "--- $stageName ---"
 Get-ChildItem -LiteralPath $stage | Select-Object Name, Length | Out-Host

@@ -3,6 +3,12 @@
 
 from __future__ import annotations
 
+import os
+import sys
+from pathlib import Path as _NdsPath
+sys.path.insert(0, str(_NdsPath(os.environ.get("NDSRECOMP_ROOT", _NdsPath(__file__).resolve().parents[1] / "ndsrecomp")) / "tools"))
+from nds_tools.debug import CaptureClient as DebugClient, firmware_crc16, automatic_firmware, wait_for_server, finish_owned
+
 import argparse
 import hashlib
 import json
@@ -32,74 +38,12 @@ def _register_state(regs: dict) -> dict:
     return state
 
 
-def firmware_crc16(data: bytes, start: int = 0xFFFF) -> int:
-    polynomial = (
-        0xC0C1, 0xC181, 0xC301, 0xC601,
-        0xCC01, 0xD801, 0xF001, 0xA001,
-    )
-    for value in data:
-        start ^= value
-        for bit in range(8):
-            if start & 1:
-                start = (start >> 1) ^ (polynomial[bit] << (7 - bit))
-            else:
-                start >>= 1
-    return start & 0xFFFF
 
 
-def automatic_firmware(source: Path, destination: Path) -> None:
-    """Create an ignored private firmware copy with Slot-1 auto-start set."""
-    firmware = bytearray(source.read_bytes())
-    if len(firmware) < 0x22:
-        raise ValueError("firmware image is truncated")
-    user = (firmware[0x20] << 3) | (firmware[0x21] << 11)
-    if user + 0x200 > len(firmware):
-        raise ValueError("firmware user-settings layout is invalid")
-    for copy in range(2):
-        base = user + copy * 0x100
-        flags = int.from_bytes(firmware[base + 0x64:base + 0x66], "little")
-        firmware[base + 0x64:base + 0x66] = (
-            flags | (1 << 6)
-        ).to_bytes(2, "little")
-        checksum = firmware_crc16(firmware[base:base + 0x70])
-        firmware[base + 0x72:base + 0x74] = checksum.to_bytes(2, "little")
-    destination.write_bytes(firmware)
 
 
-class DebugClient:
-    def __init__(self, port: int, timeout: float = 1800.0):
-        self.socket = socket.create_connection(("127.0.0.1", port), timeout)
-        self.buffer = b""
-
-    def command(self, name: str, **arguments: object) -> object:
-        arguments["cmd"] = name
-        self.socket.sendall((json.dumps(arguments) + "\n").encode())
-        while b"\n" not in self.buffer:
-            chunk = self.socket.recv(65536)
-            if not chunk:
-                raise ConnectionError("debug server closed the connection")
-            self.buffer += chunk
-        line, self.buffer = self.buffer.split(b"\n", 1)
-        response = json.loads(line)
-        if isinstance(response, dict) and response.get("error"):
-            raise RuntimeError(f"{name}: {response['error']}")
-        return response
-
-    def close(self) -> None:
-        self.socket.close()
 
 
-def wait_for_server(port: int, process: subprocess.Popen[bytes]) -> None:
-    deadline = time.monotonic() + 30.0
-    while time.monotonic() < deadline:
-        if process.poll() is not None:
-            raise RuntimeError(f"runner exited early with {process.returncode}")
-        try:
-            with socket.create_connection(("127.0.0.1", port), 0.25):
-                return
-        except OSError:
-            time.sleep(0.1)
-    raise TimeoutError(f"runner did not listen on port {port}")
 
 
 def framebuffer(client: DebugClient, engine: str) -> Image.Image:
@@ -335,12 +279,7 @@ def main() -> int:
             finally:
                 client.close()
         finally:
-            process.terminate()
-            try:
-                process.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
+            finish_owned(process, sys.exc_info()[1])
     return 0
 
 

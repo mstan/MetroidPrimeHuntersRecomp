@@ -15,7 +15,7 @@ param(
   [string]$Image = 'mph-linux-release14-ccache:ubuntu22.04',
   [string]$Out = 'release-linux-steamdeck',
   [string]$NdsrecompRoot = 'ndsrecomp',
-  [string]$RecompUiRoot = 'third_party\recomp-ui',
+  [string]$RecompUiRoot = 'ndsrecomp\third_party\recomp-ui',
   [string]$ShardCacheDir = 'release-shard-cache-linux',
   [ValidateSet('HLE', 'LLE')]
   [string]$MathImplementation = 'HLE',

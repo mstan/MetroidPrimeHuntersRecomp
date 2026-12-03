@@ -29,7 +29,7 @@ param(
   [string]$RuntimeBinDir = 'C:\msys64\mingw64\bin',
   [string]$NdsrecompRoot = 'ndsrecomp',
   [string]$RecompilerBuildDir = 'recompiler\build',
-  [string]$RecompUiRoot = 'third_party\recomp-ui',
+  [string]$RecompUiRoot = 'ndsrecomp\third_party\recomp-ui',
   [ValidateSet('SDL3', 'SDL2')]
   [string]$SdlBackend = 'SDL3',
   # Match the retained, qualified math HLE in the enhanced package.

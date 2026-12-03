@@ -308,7 +308,7 @@ for provenance and licensing details for shared runtime components.
 ## Developers
 
 Initialize the pinned engine and launcher UI with
-`git submodule update --init --recursive -- ndsrecomp third_party/recomp-ui`
+`git submodule update --init --recursive -- ndsrecomp`
 before building. The build scripts retain explicit UI-path overrides for development.
 
 This README is intentionally player-facing. Development notes, validation

@@ -96,7 +96,7 @@ load_address = 0x02380000
 size = 0x00028464
 
 [framework]
-path = "../ndsrecomp"
+path = "ndsrecomp"
 pin = "57656268897413a9d3d9409671f643de950fd8d3"
 branch = "main"
 

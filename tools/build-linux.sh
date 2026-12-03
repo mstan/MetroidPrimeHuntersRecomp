@@ -84,7 +84,7 @@ test -f "$FRAMEWORK_ROOT/recompiler/CMakeLists.txt" || {
   exit 1
 }
 test -f "$RECOMP_UI_ROOT/recomp_ui.cmake" || {
-  echo "ERROR: pinned recomp-ui submodule is missing; run git submodule update --init ndsrecomp/third_party/recomp-ui." >&2
+  echo "ERROR: pinned recomp-ui submodule is missing; run git submodule update --init --recursive -- ndsrecomp." >&2
   exit 1
 }
 test -f "$REPO/Metroid Prime Hunters.nds" || {

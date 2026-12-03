@@ -80,8 +80,8 @@ produces a 3D raster above 3840x2160 while keeping HUD layers at native DS
 resolution. These choices use more GPU time and memory; reduce the scale or
 anti-aliasing if the game slows down. The default remains 4x.
 
-Current Windows framework: `555df21ce87b41eda583f441b30c88f71c563e21`.
-Current shared UI: `a8e6d5e6e673fa34db9104cc10c574c54c68082b`.
+Current Windows framework: `57656268897413a9d3d9409671f643de950fd8d3`.
+Current shared UI: `bb58416aed75197ece845ad2049ba0eaf37a96ba`.
 
 This is the first release line in the ndsrecomp ecosystem and it is still very
 early. Campaign entry, widescreen output, Prime-style controls, gamepad support,

@@ -27,7 +27,7 @@ param(
   [string[]]$Command,
   [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot),
   [string]$NdsrecompRoot = 'ndsrecomp',
-  [string]$RecompUiRoot = 'third_party\recomp-ui',
+  [string]$RecompUiRoot = 'ndsrecomp\third_party\recomp-ui',
   [string]$Image = 'mph-linux-release14-ccache:ubuntu22.04',
   [string]$BaseImage = '',
   [switch]$SkipImageBuild,

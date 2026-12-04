@@ -31,7 +31,7 @@ PACKAGE_EXISTING=0
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 FRAMEWORK_ROOT="${NDSRECOMP_ROOT:-$REPO/ndsrecomp}"
-RECOMP_UI_ROOT="${RECOMP_UI_ROOT:-$REPO/third_party/recomp-ui}"
+RECOMP_UI_ROOT="${RECOMP_UI_ROOT:-$REPO/ndsrecomp/third_party/recomp-ui}"
 FRAMEWORK_ROOT="$(cd "$FRAMEWORK_ROOT" && pwd)"
 RECOMP_UI_ROOT="$(cd "$RECOMP_UI_ROOT" && pwd)"
 OUT="$REPO/release-linux"
@@ -84,7 +84,7 @@ test -f "$FRAMEWORK_ROOT/recompiler/CMakeLists.txt" || {
   exit 1
 }
 test -f "$RECOMP_UI_ROOT/recomp_ui.cmake" || {
-  echo "ERROR: pinned recomp-ui submodule is missing; run git submodule update --init third_party/recomp-ui." >&2
+  echo "ERROR: pinned recomp-ui submodule is missing; run git submodule update --init --recursive -- ndsrecomp." >&2
   exit 1
 }
 test -f "$REPO/Metroid Prime Hunters.nds" || {

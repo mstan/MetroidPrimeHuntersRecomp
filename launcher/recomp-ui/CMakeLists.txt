@@ -56,7 +56,7 @@ target_include_directories(mph-recomp-ui PRIVATE
     "${NDSRECOMP_ROOT}/launcher")
 target_link_libraries(mph-recomp-ui PRIVATE ${MPH_LAUNCHER_SDL_TARGET})
 
-set(RECOMP_UI_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/recomp-ui" CACHE PATH
+set(RECOMP_UI_ROOT "${NDSRECOMP_ROOT}/third_party/recomp-ui" CACHE PATH
     "Path to the shared recomp-ui checkout")
 
 enable_testing()

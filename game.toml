@@ -96,8 +96,8 @@ load_address = 0x02380000
 size = 0x00028464
 
 [framework]
-path = "../ndsrecomp"
-pin = "7f9cc5c6b221d95a31602d782f383338ce283712"
+path = "ndsrecomp"
+pin = "57656268897413a9d3d9409671f643de950fd8d3"
 branch = "main"
 
 [reference.mphread]

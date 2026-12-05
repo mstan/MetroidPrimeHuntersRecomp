@@ -3,7 +3,7 @@ name = "Metroid Prime Hunters"
 id = "AMHE"
 region = "USA"
 revision = 0
-status = "ROM-gated campaign banks include coverage from all 66 rooms and both Gorea fights; interpreter fallback remains for uncovered execution"
+status = "Original-cartridge code banks with guarded native execution and a counted interpreter fallback for uncovered execution"
 rom = "Metroid Prime Hunters.nds"
 rom_size = 0x04000000
 sha1 = "90164d1ac127ee5f9815ea4ae7de798c7b5fc629"
@@ -20,11 +20,11 @@ internal_resolution = 4
 antialiasing = 8
 
 # The shared host-side adaptive renderer expands only the upper 3D viewport to
-# 21:9. The lower touchscreen remains native 256x192 and independently
+# up to 32:9. The lower touchscreen remains native 256x192 and independently
 # clickable. The exact game SHA-1 above gates this title-owned capability.
 adaptive_widescreen = "top"
 adaptive_capability = "top"
-adaptive_width = 448
+adaptive_width = 684
 # SM64DS needs a cylindrical-sky repair heuristic. Prime Hunters does not opt
 # into that title-specific treatment; uncovered geometry remains visible
 # during the MPH projection/culling audit.
@@ -97,7 +97,7 @@ size = 0x00028464
 
 [framework]
 path = "ndsrecomp"
-pin = "57656268897413a9d3d9409671f643de950fd8d3"
+pin = "1bce75c1302fa9274bfd893c10f77c7d1430577c"
 branch = "main"
 
 [reference.mphread]
@@ -105,3 +105,514 @@ url = "https://github.com/NoneGiven/MphRead.git"
 pin = "26cd8a6fe93dc5e525d1a1bb304fe96001111e55"
 license = "MIT"
 use = "AMHE0-aware gameplay, save, room/entity, model, animation, collision, audio, and file-format research"
+
+
+[build]
+renderer = "OPENGL"
+
+[services]
+offline_arm7 = true
+whole_assets = true
+
+[launcher]
+profile = "MetroidPrimeHuntersRecomp"
+mod_prefix = "mph"
+boxart = "assets/boxart.tga"
+prime_controls = true
+hd_rendering = true
+frame_interpolation = false
+online = true
+pip_swap = false
+pip_left_first = true
+screen_layout = 1
+internal_resolution = 4
+texture_upscale = 2
+antialiasing = 8
+controls_name = "Prime Controls"
+controls_author = "ndsrecomp; based on melonPrimeDS"
+controls_source = "makinori/melonPrimeDS"
+controls_url = "https://github.com/makinori/melonPrimeDS"
+
+[[launcher.actions]]
+id = "move-forward"
+label = "Move forward"
+group = "Movement"
+keyboard = "W"
+gamepad = "None"
+pad_label = "Move forward"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "move-back"
+label = "Move back"
+group = "Movement"
+keyboard = "S"
+gamepad = "None"
+pad_label = "Move back"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "move-left"
+label = "Move left"
+group = "Movement"
+keyboard = "A"
+gamepad = "None"
+pad_label = "Move left"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "move-right"
+label = "Move right"
+group = "Movement"
+keyboard = "D"
+gamepad = "None"
+pad_label = "Move right"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "jump"
+label = "Jump"
+group = "Movement"
+keyboard = "Space"
+gamepad = "Pad A"
+pad_label = "Jump"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "morph-ball"
+label = "Morph ball"
+group = "Touchscreen helpers"
+keyboard = "Left Ctrl"
+gamepad = "Pad B"
+pad_label = "Morph ball"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "boost-zoom"
+label = "Boost / zoom"
+group = "Movement"
+keyboard = "Left Shift"
+gamepad = "Pad RB"
+pad_label = "Boost / zoom"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "scan-visor"
+label = "Scan visor"
+group = "Touchscreen helpers"
+keyboard = "C"
+gamepad = "Pad R3"
+pad_label = "Scan visor"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "ui-left"
+label = "UI left"
+group = "Touchscreen helpers"
+keyboard = "Q"
+gamepad = "None"
+pad_label = "UI left"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "ui-right"
+label = "UI right"
+group = "Touchscreen helpers"
+keyboard = "E"
+gamepad = "None"
+pad_label = "UI right"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "ui-ok"
+label = "UI OK"
+group = "Touchscreen helpers"
+keyboard = "F"
+gamepad = "Pad Y"
+pad_label = "UI OK"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "shoot"
+label = "Shoot"
+group = "Combat"
+keyboard = "Mouse Left"
+gamepad = "Pad RT"
+pad_label = "Shoot"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "scan-shoot"
+label = "Scan shoot"
+group = "Combat"
+keyboard = "Mouse Right"
+gamepad = "Pad LT"
+pad_label = "Scan shoot"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "beam"
+label = "Beam"
+group = "Weapons"
+keyboard = "Mouse 5"
+gamepad = "Pad LB"
+pad_label = "Beam"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "missile"
+label = "Missile"
+group = "Weapons"
+keyboard = "Mouse 4"
+gamepad = "Pad X"
+pad_label = "Missile"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "weapon1"
+label = "Subweapon 1"
+group = "Weapons"
+keyboard = "1"
+gamepad = "None"
+pad_label = "Subweapon 1"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "weapon2"
+label = "Subweapon 2"
+group = "Weapons"
+keyboard = "2"
+gamepad = "None"
+pad_label = "Subweapon 2"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "weapon3"
+label = "Subweapon 3"
+group = "Weapons"
+keyboard = "3"
+gamepad = "None"
+pad_label = "Subweapon 3"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "weapon4"
+label = "Subweapon 4"
+group = "Weapons"
+keyboard = "4"
+gamepad = "None"
+pad_label = "Subweapon 4"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "weapon5"
+label = "Subweapon 5"
+group = "Weapons"
+keyboard = "5"
+gamepad = "None"
+pad_label = "Subweapon 5"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "weapon6"
+label = "Subweapon 6"
+group = "Weapons"
+keyboard = "6"
+gamepad = "None"
+pad_label = "Subweapon 6"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "virtual-stylus"
+label = "Virtual stylus"
+group = "Touchscreen helpers"
+keyboard = "Tab"
+gamepad = "None"
+pad_label = "Virtual stylus"
+pad_group = "Gamepad"
+
+[[launcher.actions]]
+id = "menu"
+label = "Menu"
+group = "Movement"
+keyboard = "V"
+gamepad = "Pad Start"
+pad_label = "Menu"
+pad_group = "Gamepad"
+
+[[build.banks]]
+name = "mph_arm7_wram_alias"
+cpu = "arm7"
+role = "alias"
+image = "arm7"
+shards = 2
+priority = 0
+load_address = 58687056
+[[build.banks.coverage]]
+file = "coverage/arm7-alias-entry-points.json"
+key = "arm7_wram_alias"
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "arm7_wram_alias"
+
+[[build.banks]]
+name = "mph_arm9"
+cpu = "arm9"
+role = "main"
+image = "arm9"
+shards = 16
+priority = 10
+[[build.banks.coverage]]
+file = "coverage/adventure-main-entry-points.json"
+key = "arm9"
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "arm9"
+
+[[build.banks]]
+name = "mph_arm7"
+cpu = "arm7"
+role = "main"
+image = "arm7"
+shards = 4
+priority = 10
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "arm7"
+
+[[build.banks]]
+name = "mph_arm7_mainram_alias"
+cpu = "arm7"
+role = "alias"
+image = "arm7"
+shards = 2
+priority = 20
+load_address = 41745348
+[[build.banks.coverage]]
+file = "coverage/arm7-alias-entry-points.json"
+key = "arm7_mainram_alias"
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "arm7_mainram_alias"
+
+[[build.banks]]
+name = "mph_arm7_autoload_1"
+cpu = "arm7"
+role = "alias"
+image = "arm7:autoload:1"
+shards = 4
+priority = 30
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "arm7:autoload:1"
+
+[[build.banks]]
+name = "mph_arm7_autoload_2"
+cpu = "arm7"
+role = "alias"
+image = "arm7:autoload:2"
+shards = 4
+priority = 30
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "arm7:autoload:2"
+
+[[build.banks]]
+name = "mph_arm9_autoload_1"
+cpu = "arm9"
+role = "alias"
+image = "arm9:autoload:1"
+shards = 4
+priority = 30
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "arm9:autoload:1"
+
+[[build.banks]]
+name = "mph_arm9_ov000"
+cpu = "arm9"
+role = "overlay"
+image = "overlay:0"
+shards = 32
+priority = 40
+config = "config/mph_arm9_ov000.toml"
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "overlay:0"
+
+[[build.banks]]
+name = "mph_arm9_ov001"
+cpu = "arm9"
+role = "overlay"
+image = "overlay:1"
+shards = 8
+priority = 40
+config = "config/mph_arm9_ov001.toml"
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "overlay:1"
+
+[[build.banks]]
+name = "mph_arm9_ov002"
+cpu = "arm9"
+role = "overlay"
+image = "overlay:2"
+shards = 32
+priority = 40
+config = "config/mph_arm9_ov002.toml"
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "overlay:2"
+
+[[build.banks]]
+name = "mph_arm9_ov003"
+cpu = "arm9"
+role = "overlay"
+image = "overlay:3"
+shards = 8
+priority = 40
+config = "config/mph_arm9_ov003.toml"
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "overlay:3"
+
+[[build.banks]]
+name = "mph_arm9_ov004"
+cpu = "arm9"
+role = "overlay"
+image = "overlay:4"
+shards = 32
+priority = 40
+config = "config/mph_arm9_ov004.toml"
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "overlay:4"
+
+[[build.banks]]
+name = "mph_arm9_ov005"
+cpu = "arm9"
+role = "overlay"
+image = "overlay:5"
+shards = 8
+priority = 40
+config = "config/mph_arm9_ov005.toml"
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "overlay:5"
+
+[[build.banks]]
+name = "mph_arm9_ov006"
+cpu = "arm9"
+role = "overlay"
+image = "overlay:6"
+shards = 8
+priority = 40
+config = "config/mph_arm9_ov006.toml"
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "overlay:6"
+
+[[build.banks]]
+name = "mph_arm9_ov008"
+cpu = "arm9"
+role = "overlay"
+image = "overlay:8"
+shards = 8
+priority = 40
+config = "config/mph_arm9_ov008.toml"
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "overlay:8"
+
+[[build.banks]]
+name = "mph_arm9_ov009"
+cpu = "arm9"
+role = "overlay"
+image = "overlay:9"
+shards = 8
+priority = 40
+config = "config/mph_arm9_ov009.toml"
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "overlay:9"
+
+[[build.banks]]
+name = "mph_arm9_ov010"
+cpu = "arm9"
+role = "overlay"
+image = "overlay:10"
+shards = 8
+priority = 40
+config = "config/mph_arm9_ov010.toml"
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "overlay:10"
+
+[[build.banks]]
+name = "mph_arm9_ov011"
+cpu = "arm9"
+role = "overlay"
+image = "overlay:11"
+shards = 8
+priority = 40
+config = "config/mph_arm9_ov011.toml"
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "overlay:11"
+
+[[build.banks]]
+name = "mph_arm9_ov012"
+cpu = "arm9"
+role = "overlay"
+image = "overlay:12"
+shards = 8
+priority = 40
+config = "config/mph_arm9_ov012.toml"
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "overlay:12"
+
+[[build.banks]]
+name = "mph_arm9_ov013"
+cpu = "arm9"
+role = "overlay"
+image = "overlay:13"
+shards = 8
+priority = 40
+config = "config/mph_arm9_ov013.toml"
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "overlay:13"
+
+[[build.banks]]
+name = "mph_arm9_ov015"
+cpu = "arm9"
+role = "overlay"
+image = "overlay:15"
+shards = 8
+priority = 40
+config = "config/mph_arm9_ov015.toml"
+[[build.banks.coverage]]
+file = "coverage/cartridge-entry-points.json"
+key = "overlay:15"
+
+[package]
+prebuilt_native_shards = true
+notices = [
+  "packaging/component-notices/TinyCC-0.9.27-COPYING.txt",
+  "packaging/component-notices/freebios.txt",
+  "packaging/dynarmic-notices/Boost.txt",
+  "packaging/dynarmic-notices/Dynarmic.txt",
+  "packaging/dynarmic-notices/Zycore.txt",
+  "packaging/dynarmic-notices/Zydis.txt",
+  "packaging/dynarmic-notices/fmt.txt",
+  "packaging/dynarmic-notices/mcl.txt",
+  "packaging/dynarmic-notices/robin-map.txt",
+  "packaging/dynarmic-notices/xbyak.txt",
+  "packaging/font-notices/LatoLatin-OFL.txt",
+  "packaging/font-notices/NotoSansSymbols2-OFL.txt",
+  "packaging/font-notices/OpenMoji-LICENSE.txt"
+]
+
+[package.asset_notices]
+"assets/img/boxart.tga" = { source = "assets/boxart.tga", notice = "assets/NOTICE.md" }

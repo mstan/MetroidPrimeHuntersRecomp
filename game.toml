@@ -3,7 +3,7 @@ name = "Metroid Prime Hunters"
 id = "AMHE"
 region = "USA"
 revision = 0
-status = "ROM-gated campaign banks include coverage from all 66 rooms and both Gorea fights; interpreter fallback remains for uncovered execution"
+status = "Original-cartridge code banks with guarded native execution and a counted interpreter fallback for uncovered execution"
 rom = "Metroid Prime Hunters.nds"
 rom_size = 0x04000000
 sha1 = "90164d1ac127ee5f9815ea4ae7de798c7b5fc629"
@@ -109,15 +109,18 @@ use = "AMHE0-aware gameplay, save, room/entity, model, animation, collision, aud
 
 [build]
 renderer = "COMPUTE"
-native_cpu = true
+
+[services]
+offline_arm7 = true
+whole_assets = true
 
 [launcher]
 profile = "MetroidPrimeHuntersRecomp"
 mod_prefix = "mph"
-boxart = "launcher/recomp-ui/assets/boxart.tga"
+boxart = "assets/boxart.tga"
 prime_controls = true
 hd_rendering = true
-frame_interpolation = true
+frame_interpolation = false
 online = true
 pip_swap = false
 pip_left_first = true
@@ -592,3 +595,20 @@ config = "config/mph_arm9_ov015.toml"
 [[build.banks.coverage]]
 file = "coverage/cartridge-entry-points.json"
 key = "overlay:15"
+
+[package]
+notices = [
+  "packaging/component-notices/TinyCC-0.9.27-COPYING.txt",
+  "packaging/component-notices/freebios.txt",
+  "packaging/dynarmic-notices/Boost.txt",
+  "packaging/dynarmic-notices/Dynarmic.txt",
+  "packaging/dynarmic-notices/Zycore.txt",
+  "packaging/dynarmic-notices/Zydis.txt",
+  "packaging/dynarmic-notices/fmt.txt",
+  "packaging/dynarmic-notices/mcl.txt",
+  "packaging/dynarmic-notices/robin-map.txt",
+  "packaging/dynarmic-notices/xbyak.txt",
+  "packaging/font-notices/LatoLatin-OFL.txt",
+  "packaging/font-notices/NotoSansSymbols2-OFL.txt",
+  "packaging/font-notices/OpenMoji-LICENSE.txt"
+]

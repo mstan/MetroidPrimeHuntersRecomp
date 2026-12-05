@@ -97,7 +97,7 @@ size = 0x00028464
 
 [framework]
 path = "ndsrecomp"
-pin = "31e3105c2d11cc11b3fdafc449102f505d987164"
+pin = "1bce75c1302fa9274bfd893c10f77c7d1430577c"
 branch = "main"
 
 [reference.mphread]
@@ -613,3 +613,6 @@ notices = [
   "packaging/font-notices/NotoSansSymbols2-OFL.txt",
   "packaging/font-notices/OpenMoji-LICENSE.txt"
 ]
+
+[package.asset_notices]
+"assets/img/boxart.tga" = { source = "assets/boxart.tga", notice = "assets/NOTICE.md" }

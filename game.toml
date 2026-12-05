@@ -97,7 +97,7 @@ size = 0x00028464
 
 [framework]
 path = "ndsrecomp"
-pin = "4399a7d182f651443fe9706b133e58b416ef17e9"
+pin = "d80947919b60a21e1cef8a0e01966c4b82c18c7b"
 branch = "main"
 
 [reference.mphread]

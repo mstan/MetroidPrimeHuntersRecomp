@@ -20,11 +20,11 @@ internal_resolution = 4
 antialiasing = 8
 
 # The shared host-side adaptive renderer expands only the upper 3D viewport to
-# 21:9. The lower touchscreen remains native 256x192 and independently
+# up to 32:9. The lower touchscreen remains native 256x192 and independently
 # clickable. The exact game SHA-1 above gates this title-owned capability.
 adaptive_widescreen = "top"
 adaptive_capability = "top"
-adaptive_width = 448
+adaptive_width = 682
 # SM64DS needs a cylindrical-sky repair heuristic. Prime Hunters does not opt
 # into that title-specific treatment; uncovered geometry remains visible
 # during the MPH projection/culling audit.
@@ -97,7 +97,7 @@ size = 0x00028464
 
 [framework]
 path = "ndsrecomp"
-pin = "57656268897413a9d3d9409671f643de950fd8d3"
+pin = "ed5658610fc5e2f468a4a563cdd9ac4bc7e25134"
 branch = "main"
 
 [reference.mphread]
@@ -108,7 +108,7 @@ use = "AMHE0-aware gameplay, save, room/entity, model, animation, collision, aud
 
 
 [build]
-renderer = "COMPUTE"
+renderer = "OPENGL"
 
 [services]
 offline_arm7 = true
@@ -597,6 +597,7 @@ file = "coverage/cartridge-entry-points.json"
 key = "overlay:15"
 
 [package]
+prebuilt_native_shards = true
 notices = [
   "packaging/component-notices/TinyCC-0.9.27-COPYING.txt",
   "packaging/component-notices/freebios.txt",

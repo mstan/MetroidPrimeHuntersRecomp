@@ -1,60 +1,39 @@
-# User-owned Nintendo DS images and ROM-derived outputs.
+# Original images, generated inputs and private execution data.
 *.nds
+*.rom
+*.sav
+*.ndss
 /generated/
 /extracted/
-
-# Optional reverse-engineering references.
-/third_party/
-
-# Build trees, runtime state, and captures.
 /build/
 /build-*/
-/release-stage/
-/release-linux/
-/release-linux-steamdeck/
-/launcher/recomp-ui/build*/
 /saves/
+/bios/
+/diagnostics/
 /captures/
 /scratch/
+/live-shard-cache/
+/live-overlay-cache*/
 /coverage/prime-route-*/
 /coverage/live-overlay-route-*/
 /coverage/seed-probes/
-/live-overlay-cache*/
-# Developer-built native shard cache (tools/build_release_shard_cache.ps1).
-# Derived from the ROM's own runtime-generated code; built per release, never
-# committed.
-/release-shard-cache*/
-# Pinned toolchain downloads make_release.ps1 caches for overlay_toolchain/.
-/tools/_toolchain_cache/
-*.sav
+*-coverage-*-part*.json
 *.log
 /rom.cfg
 /settings.toml
 /keybinds.ini
 
-# Local Python environment and tool output.
+# Local research references and tools.
+/third_party/
 /.venv/
 __pycache__/
 *.pyc
-
-# Editor and OS output.
+ghidra/*.rep/
+ghidra/*.gpr
+ghidra/*.lock
+ghidra/*.ghpr
 .vs/
 .vscode/
 .idea/
 Thumbs.db
 .DS_Store
-
-# Ghidra project databases (opaque, huge, unmergeable) - keep only annotations
-ghidra/*.rep/
-ghidra/*.gpr
-ghidra/*.lock
-ghidra/*.ghpr
-
-# Runtime artifacts from playing (coverage manifests, local bios/identity)
-*-coverage-*-part*.json
-bios/
-
-# Performance measurement artifacts (tools/measure_mph_scenario.py)
-/perf-results/
-/tools/windows_rip_sampler.exe
-/performance-*.jsonl

@@ -24,7 +24,7 @@ antialiasing = 8
 # clickable. The exact game SHA-1 above gates this title-owned capability.
 adaptive_widescreen = "top"
 adaptive_capability = "top"
-adaptive_width = 682
+adaptive_width = 684
 # SM64DS needs a cylindrical-sky repair heuristic. Prime Hunters does not opt
 # into that title-specific treatment; uncovered geometry remains visible
 # during the MPH projection/culling audit.
@@ -97,7 +97,7 @@ size = 0x00028464
 
 [framework]
 path = "ndsrecomp"
-pin = "ed5658610fc5e2f468a4a563cdd9ac4bc7e25134"
+pin = "a7f8c20a6644d989dd534e7adc5e2573f4b72f3a"
 branch = "main"
 
 [reference.mphread]

@@ -62,8 +62,7 @@ adaptive_center_max_polygons = 64
 adaptive_guest_culling = true
 
 [system]
-# Exercise the authentic BIOS/firmware/card path and automatically launch the
-# inserted cartridge after the normal firmware sequence.
+# Start the original cartridge through the engine's normal direct-boot path.
 startup_mode = "automatic"
 
 [network.wfc]
@@ -97,7 +96,7 @@ size = 0x00028464
 
 [framework]
 path = "ndsrecomp"
-pin = "1bce75c1302fa9274bfd893c10f77c7d1430577c"
+pin = "a0be729bc34fdb6055b9dc368b3905b6d80e8e7e"
 branch = "main"
 
 [reference.mphread]
@@ -122,6 +121,8 @@ prime_controls = true
 hd_rendering = true
 frame_interpolation = false
 online = true
+online_choice = true
+online_default = false
 pip_swap = false
 pip_left_first = true
 screen_layout = 1

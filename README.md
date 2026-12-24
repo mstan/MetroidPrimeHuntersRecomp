@@ -16,6 +16,11 @@ Rendering retain their saved choices. Gameplay Diagnostics is a visible,
 saved mod. Installed mods may patch guest memory and the loaded cartridge
 without changing your original file.
 
+On a controller, click the left stick to switch the right stick from aiming to
+the touch cursor on the lower screen. Move it with the right stick and press the
+right trigger to tap. Click the left stick again to aim. The button can be
+changed under the gamepad controls as **Touch cursor (toggle)**.
+
 This repository contains title data, coverage addresses and artwork. The
 engine owns the application, extraction, code generation, live code provider,
 build settings and packaging. Uncovered execution uses the counted CPU

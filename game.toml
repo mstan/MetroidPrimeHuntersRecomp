@@ -96,7 +96,7 @@ size = 0x00028464
 
 [framework]
 path = "ndsrecomp"
-pin = "a0be729bc34fdb6055b9dc368b3905b6d80e8e7e"
+pin = "7ae6bb63e42d0890e936cfc401e09b2b68773e6d"
 branch = "main"
 
 [reference.mphread]
@@ -328,8 +328,8 @@ id = "virtual-stylus"
 label = "Virtual stylus"
 group = "Touchscreen helpers"
 keyboard = "Tab"
-gamepad = "None"
-pad_label = "Virtual stylus"
+gamepad = "Pad L3"
+pad_label = "Touch cursor (toggle)"
 pad_group = "Gamepad"
 
 [[launcher.actions]]

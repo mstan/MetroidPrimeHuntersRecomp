@@ -1,5 +1,11 @@
 # Issue 43: SteamOS AppImage startup
 
+This records the v0.6.10 repair. Its scripts left this repository with commit
+`f65b386`. AppImages from the shared builder carry no Python, Readline or
+TinyCC, link the relative library path into the programs and never export
+`LD_LIBRARY_PATH`; see the
+[Linux build guide](../ndsrecomp/docs/linux-release-build.md).
+
 Validated 2026-09-06 against the local v0.5.0 and v0.6.10 release AppImages.
 Public report: [issue 43](https://github.com/mstan/MetroidPrimeHuntersRecomp/issues/43).
 

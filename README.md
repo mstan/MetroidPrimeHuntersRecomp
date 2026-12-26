@@ -31,7 +31,7 @@ in-game cartridge saves are retained.
 ## Building from source
 
 Use a recursive clone, Python with the declared requirements, and the MinGW
-toolchain described in the engine's
+toolchain (GCC on Linux) described in the engine's
 [shared application guide](ndsrecomp/docs/SHARED_APPLICATION.md).
 From this repository:
 
@@ -46,7 +46,6 @@ engine packager builds releases from default-branch source and pinned
 dependencies. Generated code, retail inputs, private captures and warmed
 code caches are excluded from source control.
 
-The consolidated delivery is Windows first. Existing Linux and Steam Deck
-downloads remain published; their packaging on the shared entry is later work.
-Historical release notes are in [docs](docs); current downloads are on the
+Linux and Steam Deck releases are AppImages built in a container; see
+[the Linux release build](docs/LINUX-RELEASE-BUILD.md). Historical release notes are in [docs](docs); current downloads are on the
 [releases page](https://github.com/mstan/MetroidPrimeHuntersRecomp/releases).

@@ -9,7 +9,7 @@ From a normal clone with its submodules:
 C="python ndsrecomp/tools/linux_container.py --title . --work /big/linux --ccache /big/ccache --rom original.nds"
 $C -- --profile release --jobs 8 --lto-jobs 4 build
 $C --input route.txt -- --profile release --input-script /input/route.txt --frames 6600 shards
-$C -- --profile release --archive /work/out/MetroidPrimeHuntersRecomp-linux-v0.8.6-x86_64.AppImage package
+$C -- --profile release --archive /work/out/MetroidPrimeHuntersRecomp-linux-v0.8.7-x86_64.AppImage package
 ```
 
 `route.txt` is an input script that reaches gameplay in Adventure mode; the
